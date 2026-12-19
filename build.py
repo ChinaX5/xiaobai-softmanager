@@ -16,7 +16,7 @@ TOP_IMPORTS = """import sys as _sys
 import types as _types
 import __future__
 import json, os, platform, re, subprocess, threading, webbrowser, time
-import html, socket, urllib.parse, urllib.request, base64, struct, ctypes
+import html, socket, urllib.parse, urllib.request, base64, struct, ctypes, uuid
 from datetime import datetime
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
