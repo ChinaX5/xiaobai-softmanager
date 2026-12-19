@@ -33,3 +33,10 @@ brandsign_b64.txt
 
 # WorkBuddy 桌面画布元数据（无关）
 *.miora
+
+# PyInstaller 构建产物（exe 走 Releases 发布，不入库）
+build/
+build_*/
+dist/
+*.spec
+*_debug.exe
