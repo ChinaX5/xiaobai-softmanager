@@ -16,7 +16,7 @@ python 小百软件管家.py
 浏览器会自动打开本地页面。单文件已内嵌界面与二维码，**拷到任意装有 Python 3 的电脑即可运行**。
 
 ### 独立 exe（无需 Python）
-到本仓库 [Releases](../../releases) 下载 `小百软件管家.exe`，双击即可运行，无需安装 Python。
+到本仓库 [Releases](../../releases) 下载 `xiaobai-softmanager.exe`（保存后可改名为「小百软件管家.exe」），双击即可运行，无需安装 Python。
 
 - 用 **PyInstaller 6.x / Python 3.13** 打包，适用于 **Windows 10 / 11（64 位）**。
 - 首次启动会解压到临时目录，约需数秒；随后浏览器自动打开本地页面。
