@@ -1,0 +1,35 @@
+# 运行时握手令牌（含随机 token，绝不提交）
+.elevate.json
+
+# 运行时生成的配置/补全结果（含本机路径）
+config.json
+enrichment.json
+
+# 第三方安装包（体积大且有版权风险，不入库）
+安装包/
+*.exe
+*.msi
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+
+# 开发过程一次性脚本（临时改版用，非产品源码）
+patch_*.py
+fix_*.py
+refine_*.py
+flatten_*.py
+reshape_*.py
+github_restyle.py
+gen_candidates.py
+
+# LOGO 候选稿与临时预览
+cands/
+_*.png
+*.bak
+
+# 生成的中间文本
+brandsign_b64.txt
+
+# WorkBuddy 桌面画布元数据（无关）
+*.miora

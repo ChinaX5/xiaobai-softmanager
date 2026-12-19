@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小百软件管家 · 软件装卸一站搞定</title>
+<style>
+:root{
+  /* GitHub Primer 风格：中性灰阶 + 克制蓝，全站一套色，界面不用黄 */
+  --brand:#0969da;--brand-deep:#0757ba;--brand-soft:#ddf4ff;--brand-line:#54aeff;
+  --ink:#1f2328;--on-brand:#ffffff;
+  --bg:#f6f8fa;--card:#ffffff;--text:#1f2328;--muted:#59636e;--border:#d1d9e0;
+  --primary:var(--brand);--primary-soft:var(--brand-soft);--success:#1a7f37;--warn:#9a6700;--danger:#cf222e;
+  --shadow:0 1px 0 rgba(31,35,40,.04);--radius:10px;
+  --input-bg:#ffffff;--hover-bg:#f3f4f6;--bar-bg:rgba(255,255,255,.86);--toast-bg:#24292f;--toast-fg:#fff;
+  --mask-bg:rgba(31,35,40,.5);
+  /* 语义浅底/描边（深色主题会覆盖） */
+  --sys-bg:#ddf4ff;--sys-fg:#0550ae;--official-bg:#dafbe1;--official-bd:#4ac26b;
+  --offbadge-bg:#dafbe1;--offbadge-fg:#0a3622;--stale-bg:#f6f8fa;--stale-fg:#8c959f;--stale-bd:#d1d9e0;
+  --find-hover:#f6f8fa;--num:#0969da;--link:#0969da;--ok-bg:#dafbe1;--fail-bg:#ffebe9;
+  --ok-bd:#4ac26b;--fail-bd:#ff8182;--hair:rgba(31,35,40,.06);
+  /* 动效令牌：时长与缓动，DESIGN.md 对齐 */
+  --dur-fast:.15s;--dur:.28s;--dur-slow:.5s;--ease:cubic-bezier(.22,.8,.28,1);
+  color-scheme:light dark;
+}
+/* 深色主题：随系统自动切换。品牌黄与近黑对比基因保持不变 */
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#0d1117;--card:#161b22;--text:#e6edf3;--muted:#8b949e;--border:#30363d;
+    --brand:#4493f8;--brand-deep:#58a6ff;--brand-soft:#122d4a;--brand-line:#1f6feb;
+    --ink:#e6edf3;--on-brand:#ffffff;
+    --input-bg:#0d1117;--hover-bg:#21262d;--bar-bg:rgba(22,27,34,.82);--toast-bg:#e6edf3;--toast-fg:#0d1117;
+    --mask-bg:rgba(1,4,9,.6);--shadow:0 1px 0 rgba(255,255,255,.04);
+    --sys-bg:#122d4a;--sys-fg:#79c0ff;--official-bg:#0f2b1c;--official-bd:#238636;
+    --offbadge-bg:#0f2b1c;--offbadge-fg:#56d364;--stale-bg:#161b22;--stale-fg:#6e7681;--stale-bd:#30363d;
+    --find-hover:#21262d;--num:#58a6ff;--link:#58a6ff;--ok-bg:#0f2b1c;--fail-bg:#2d1316;
+    --ok-bd:#238636;--fail-bd:#6e2e36;--hair:rgba(255,255,255,.06);
+  }
+  .brand-sign .bs-light{display:none}.brand-sign .bs-dark{display:block}
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--text);line-height:1.6;font-size:14px;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px 60px}
+
+/* 顶栏 */
+.top{padding:22px 0 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:relative}
+.logo{width:46px;height:46px;flex:none}
+.logo svg{display:block;width:100%;height:100%}
+/* 齿轮随主题自适应：浅色用石墨银灰，深色用亮银 */
+.top-name{font-weight:700;font-size:17px;display:flex;align-items:center;gap:7px}
+.top-sub{color:var(--muted);font-size:12px;margin-top:2px}
+.admin-badge{margin-left:auto;font-size:12px;padding:6px 12px;border-radius:8px;background:var(--card);border:1px solid var(--border);color:var(--muted)}
+.admin-badge.ok{color:var(--success);border-color:var(--ok-bd);background:var(--ok-bg)}
+.admin-badge.no{color:var(--warn);border-color:#d4a72c66;background:#fff8c5}
+.admin-switch{margin-left:8px;font-size:12px;height:32px;padding:0 14px;border-radius:6px;border:1px solid var(--brand);
+  background:var(--brand);color:var(--on-brand);cursor:pointer;font-weight:500;white-space:nowrap;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;line-height:1;transition:background-color .15s}
+.admin-switch::before{content:"";width:14px;height:14px;display:block;flex:none;background:currentColor;
+  -webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+.admin-switch:hover{background:var(--brand-deep)}
+.admin-switch:active{background:var(--brand-deep)}
+.admin-switch:disabled{opacity:.6;cursor:default}
+/* 品牌角标：百帮客标识作为出品背书，紧贴软件名称右侧，无衬底 */
+.brand-sign{display:inline-flex;align-items:center;margin-left:7px;vertical-align:middle;flex:none}
+.brand-sign img{height:15px;width:auto;display:block}
+.brand-sign .bs-dark{display:none}
+
+/* 页签 */
+.tabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.tab{height:36px;padding:0 16px;border-radius:6px;background:var(--card);border:1px solid var(--border);
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  cursor:pointer;font-size:13.5px;font-weight:500;color:var(--muted);line-height:1;transition:background-color .15s,border-color .15s,color .15s;user-select:none}
+.tab:hover{background:var(--hover-bg);border-color:var(--brand-line);color:var(--brand)}
+.tab.active{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
+.tab::before{content:"";width:16px;height:16px;display:block;flex:none;background:currentColor;
+  -webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+.page{display:none}
+.page.active{display:block}
+
+/* 工具条 */
+.toolbar{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:16px 18px;box-shadow:var(--shadow);margin-bottom:16px}
+.toolbar-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.toolbar-row + .toolbar-row{margin-top:12px}
+.toolbar label{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.input{flex:1;min-width:220px;height:32px;padding:0 12px;border:1px solid var(--border);border-radius:6px;
+  font-size:13px;font-family:inherit;color:var(--text);background:var(--input-bg)}
+.input:focus{outline:none;border-color:var(--brand)}
+.btn{height:32px;padding:0 14px;border-radius:6px;border:1px solid var(--border);
+  background:var(--card);font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:7px;line-height:1;
+  cursor:pointer;font-size:13px;font-family:inherit;color:var(--text);transition:background-color .15s,border-color .15s,color .15s;white-space:nowrap}
+.btn::before{content:"";width:15px;height:15px;display:block;flex:none;background:currentColor;
+  -webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+.btn:hover{background:var(--hover-bg);border-color:var(--muted);color:var(--text)}
+.btn.primary{background:var(--brand);color:var(--on-brand);
+  border-color:var(--brand);font-weight:500}
+.btn.primary:hover{background:var(--brand-deep);border-color:var(--brand-deep);color:var(--on-brand)}
+.btn.danger{background:var(--danger);color:#fff;border-color:var(--danger);font-weight:500}
+.btn.danger:hover{background:#dc2626;border-color:#dc2626;color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.hint{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.7}
+.hint b{color:var(--text)}
+
+/* 分类 */
+.cats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.cat{height:30px;padding:0 13px;border-radius:6px;background:var(--card);border:1px solid var(--border);
+  display:inline-flex;align-items:center;justify-content:center;line-height:1;
+  font-size:12.5px;font-weight:500;cursor:pointer;color:var(--muted);transition:background-color .15s,border-color .15s,color .15s}
+.cat.active{background:var(--brand-soft);border-color:var(--brand);color:var(--brand);font-weight:500}
+
+/* 列表 head */
+.list-head{display:flex;align-items:center;gap:10px;margin:6px 2px 10px;flex-wrap:wrap}
+.list-head .count{font-size:13px;color:var(--muted)}
+.list-head .spacer{flex:1}
+
+/* 表格列表 */
+.table-list{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  box-shadow:var(--shadow);overflow:hidden}
+.tbl-head{display:grid;align-items:center;gap:12px;padding:10px 16px;
+  background:var(--bg);border-bottom:1px solid var(--border);
+  font-size:12px;color:var(--muted);font-weight:600;user-select:none}
+.tbl-head.install{grid-template-columns:34px 38px minmax(180px,2fr) minmax(110px,1fr) 90px 84px 1.3fr}
+.tbl-head.uninstall{grid-template-columns:34px 38px minmax(180px,1.6fr) minmax(120px,1fr) minmax(180px,1.5fr) 130px}
+.row{display:grid;align-items:center;gap:12px;padding:11px 16px;
+  border-bottom:1px solid var(--border);cursor:pointer;transition:.12s;font-size:13px}
+.row.install{grid-template-columns:34px 38px minmax(180px,2fr) minmax(110px,1fr) 90px 84px 1.3fr}
+.row.uninstall{grid-template-columns:34px 38px minmax(180px,1.6fr) minmax(120px,1fr) minmax(180px,1.5fr) 130px}
+.row:last-child{border-bottom:none}
+.row:hover{background:var(--hover-bg)}
+/* 勾选框对齐 Ant Design/Radix：16px / 1px / 4px，选中纯色填充 + 白勾 */
+.row.selected{background:var(--brand-soft)}
+.row .checkbox{width:16px;height:16px;border:1px solid var(--border);border-radius:4px;flex:none;
+  display:grid;place-items:center;transition:background-color .15s,border-color .15s}
+.row:hover .checkbox{border-color:var(--brand)}
+.row.selected .checkbox{background:var(--brand);border-color:var(--brand)}
+.row.selected .checkbox::after{content:"";width:4px;height:8px;border:solid var(--on-brand);border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-1px)}
+/* 图标原状呈现：无边框、无背景、按原比例完整显示（清晰取自 PE 高清图标） */
+.row .ico{width:30px;height:30px;display:grid;place-items:center;overflow:visible;font-size:15px;flex:none}
+.row .ico img{width:100%;height:100%;object-fit:contain;image-rendering:auto}
+.row .name{font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .cell{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.row .desc{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag{display:inline-block;font-size:10.5px;padding:2px 7px;border-radius:6px;margin-right:5px;vertical-align:middle}
+.tag.sys{background:var(--sys-bg);color:var(--sys-fg)}
+.tag.appx{background:var(--brand-soft);color:var(--brand-deep);border:1px solid var(--brand-line)}
+.tag.kind{background:var(--bg);color:var(--muted);border:1px solid var(--border)}
+.tag.stale{background:var(--stale-bg);color:var(--stale-fg);border:1px solid var(--stale-bd)}
+.row.stale{opacity:.55}
+.row.stale:hover{background:transparent}
+.row.stale .checkbox{border-color:var(--stale-bd);background:var(--stale-bg);cursor:not-allowed}
+.empty{text-align:center;padding:60px 20px;color:var(--muted)}
+.empty .big{font-size:40px;margin-bottom:12px;opacity:.5}
+.empty .t{font-size:15px;color:var(--text);margin-bottom:6px}
+
+@media(max-width:820px){
+  .tbl-head.install{grid-template-columns:30px 36px 1fr 80px}
+  .tbl-head.install span:nth-child(5),.tbl-head.install span:nth-child(6),.tbl-head.install span:nth-child(7),
+  .row.install .cell-opt,.row.install .cell-size,.row.install .desc{display:none}
+  .tbl-head.uninstall{grid-template-columns:30px 36px 1fr 100px}
+  .tbl-head.uninstall span:nth-child(4),.tbl-head.uninstall span:nth-child(5),
+  .row.uninstall .cell-meta,.row.uninstall .cell-loc{display:none}
+}
+
+/* 底部操作栏 */
+.actionbar{position:sticky;bottom:0;background:var(--card);
+  border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px;margin-top:18px;
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;box-shadow:var(--shadow)}
+.actionbar .sel{font-size:13px;color:var(--muted)}
+.actionbar .sel b{color:var(--num);font-size:15px}
+.actionbar .spacer{flex:1}
+
+/* 进度弹层 */
+.mask{position:fixed;inset:0;background:var(--mask-bg);display:none;align-items:center;justify-content:center;z-index:50}
+.mask.show{display:flex}
+.modal{background:var(--card);border-radius:var(--radius);padding:24px;width:min(560px,92vw);box-shadow:var(--shadow)}
+.modal h3{font-size:17px;margin-bottom:4px}
+.modal .sub{font-size:12.5px;color:var(--muted);margin-bottom:16px}
+.progress{height:8px;background:var(--bg);border-radius:99px;overflow:hidden;margin-bottom:14px}
+.progress i{display:block;height:100%;background:var(--brand);width:0;transition:width .3s}
+.result-list{max-height:320px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.result{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:9px;background:var(--bg);font-size:12.5px}
+.result.ok{background:var(--ok-bg)}
+.result.fail{background:var(--fail-bg)}
+.result .mark{font-weight:700;flex:none}
+.result.ok .mark{color:var(--success)}
+.result.fail .mark{color:var(--danger)}
+.result .nm{font-weight:600}
+.result .note{color:var(--muted);margin-top:2px;font-size:11.5px}
+
+/* 联网找软件弹层 */
+.modal.find-modal{width:min(760px,94vw)}
+.find-list{max-height:440px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.find-item{display:grid;grid-template-columns:24px 36px 1fr auto;gap:10px;align-items:center;
+  padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--bg);transition:.12s}
+.find-item:hover{border-color:var(--brand);background:var(--find-hover)}
+.find-item.official{border-color:var(--official-bd);background:var(--official-bg)}
+.find-item.selected{background:var(--brand-soft);border-color:var(--brand)}
+.find-item .checkbox{width:16px;height:16px;border:1px solid var(--border);border-radius:4px;
+  display:grid;place-items:center;transition:background-color .15s,border-color .15s;cursor:pointer}
+.find-item:hover .checkbox{border-color:var(--brand)}
+.find-item.selected .checkbox{background:var(--brand);border-color:var(--brand)}
+.find-item.selected .checkbox::after{content:"";width:4px;height:8px;border:solid var(--on-brand);
+  border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-1px)}
+.find-ico{width:36px;height:36px;display:grid;place-items:center;overflow:visible;flex:none}
+.find-ico img{width:100%;height:100%;object-fit:contain;image-rendering:auto}
+.find-ico .letter{font-size:16px;font-weight:700;color:#fff;width:36px;height:36px;border-radius:9px;
+  display:grid;place-items:center}
+.find-item .nm{font-size:13.5px}
+.find-item .nm{font-weight:600;font-size:13.5px;line-height:1.5}
+.find-item .meta{font-size:11.5px;color:var(--muted);margin-top:3px;word-break:break-all;line-height:1.6}
+.find-item .src-link{font-size:11.5px;color:var(--link);text-decoration:none}
+.find-item .src-link:hover{text-decoration:underline}
+.badge-official{display:inline-block;font-size:10px;padding:1px 7px;border-radius:6px;
+  background:var(--offbadge-bg);color:var(--offbadge-fg);margin-right:6px;vertical-align:middle}
+.find-item .btn{padding:6px 10px;font-size:12px}
+.find-empty{text-align:center;color:var(--muted);padding:30px 10px;font-size:13px}
+
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:var(--toast-bg);color:var(--toast-fg);
+  padding:11px 20px;border-radius:9px;font-size:13px;z-index:99;opacity:0;transition:.25s;pointer-events:none}
+.toast.show{opacity:1}
+
+/* 页脚 */
+footer{margin-top:56px;text-align:center;padding-top:20px;border-top:1px solid var(--border)}
+.footer-qr{width:104px;height:104px;display:block;background:#fff;border:1px solid var(--border);
+  border-radius:10px;padding:6px;margin:0 auto}
+.footer-brand{font-size:16px;font-weight:800;letter-spacing:2px;margin-top:12px;color:var(--ink);display:inline-block}
+.footer-sub{color:var(--muted);font-size:12px;margin-top:6px}
+.footer-note{color:var(--muted);font-size:11.5px;margin-top:14px;line-height:1.9}
+
+
+/* GitHub 风格统一图标（CSS mask，随 currentColor 变色） */
+.ic-install{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2016%2016%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M8%202.5v7%27%2F%3E%3Cpath%20d%3D%27M5%206.5%208%209.5%2011%206.5%27%2F%3E%3Cpath%20d%3D%27M2.5%2011v2.5h11V11%27%2F%3E%3C%2Fsvg%3E")}
+.ic-trash{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2016%2016%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M3%204.5h10%27%2F%3E%3Cpath%20d%3D%27M6%204.5V3h4v1.5%27%2F%3E%3Cpath%20d%3D%27M4%204.5l.6%208.5h6.8l.6-8.5%27%2F%3E%3Cpath%20d%3D%27M6.5%207v4M9.5%207v4%27%2F%3E%3C%2Fsvg%3E")}
+.ic-check{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2016%2016%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M3%208.5%206.2%2011.5%2013%204.5%27%2F%3E%3C%2Fsvg%3E")}
+.ic-sync{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2016%2016%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M13%206.5A5.2%205.2%200%200%200%204%205.2L2.7%206.5%27%2F%3E%3Cpath%20d%3D%27M2.7%202.8v3.7h3.7%27%2F%3E%3Cpath%20d%3D%27M3%209.5A5.2%205.2%200%200%200%2012%2010.8l1.3-1.3%27%2F%3E%3Cpath%20d%3D%27M13.3%2013.2V9.5H9.6%27%2F%3E%3C%2Fsvg%3E")}
+.ic-search{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2016%2016%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%277%27%20cy%3D%277%27%20r%3D%274.2%27%2F%3E%3Cpath%20d%3D%27M10.2%2010.2%2013.5%2013.5%27%2F%3E%3C%2Fsvg%3E")}
+.ic-sparkle{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2016%2016%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M8%202.5%209.2%205.8%2012.5%207%209.2%208.2%208%2011.5%206.8%208.2%203.5%207%206.8%205.8z%27%2F%3E%3Cpath%20d%3D%27M12.2%2010.5%2012.8%2012%2014.2%2012.6%2012.8%2013.2%2012.2%2014.6%2011.6%2013.2%2010.2%2012.6%2011.6%2012z%27%2F%3E%3C%2Fsvg%3E")}
+.ic-checkall{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2016%2016%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%272.5%27%20y%3D%272.5%27%20width%3D%2711%27%20height%3D%2711%27%20rx%3D%272%27%2F%3E%3Cpath%20d%3D%27M5%208l2%202%204-4%27%2F%3E%3C%2Fsvg%3E")}
+.ic-clear{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2016%2016%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%272.5%27%20y%3D%272.5%27%20width%3D%2711%27%20height%3D%2711%27%20rx%3D%272%27%2F%3E%3Cpath%20d%3D%27M5.5%208h5%27%2F%3E%3C%2Fsvg%3E")}
+.ic-download{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2016%2016%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M8%202.5v7%27%2F%3E%3Cpath%20d%3D%27M5%206.5%208%209.5%2011%206.5%27%2F%3E%3Cpath%20d%3D%27M2.5%2011v2.5h11V11%27%2F%3E%3C%2Fsvg%3E")}
+.ic-x{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2016%2016%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%204l8%208M12%204l-8%208%27%2F%3E%3C%2Fsvg%3E")}
+.ic-shield{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2016%2016%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M8%202%203%203.5v3.7c0%203%202.1%205.6%205%206.8%202.9-1.2%205-3.8%205-6.8V3.5z%27%2F%3E%3Cpath%20d%3D%27M5.8%208l1.6%201.6%203-3.2%27%2F%3E%3C%2Fsvg%3E")}
+/* ===== 极简动效：只保留轻淡入与按压，克制不花哨 ===== */
+@keyframes xbFadeIn{from{opacity:0}to{opacity:1}}
+.page.active{animation:xbFadeIn var(--dur) var(--ease) both}
+/* 按压仅用背景明度反馈，不做位移/缩放 */
+.btn:active:not(:disabled){filter:brightness(.96)}
+/* 尊重系统「减少动态效果」 */
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-delay:0s!important;
+    transition-duration:.001ms!important;scroll-behavior:auto!important}
+}
+
+@media(max-width:640px){
+  .admin-badge{margin-left:0}
+  .admin-switch{margin-left:0}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div class="logo" aria-label="小百软件管家徽标">
+      <svg class="app-logo" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="小百软件管家">
+        <defs>
+          <linearGradient id="lgGear" x1="0" y1="0" x2="0.3" y2="1">
+            <stop offset="0" stop-color="#6d8eff"/><stop offset="1" stop-color="#2b45ab"/>
+          </linearGradient>
+          <linearGradient id="lgGloss" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/>
+          </linearGradient>
+          <mask id="lgCells">
+            <rect x="12" y="12" width="96" height="96" rx="27" fill="#fff"/>
+            <rect x="27" y="27" width="30" height="30" rx="9" fill="#000"/>
+            <rect x="63" y="27" width="30" height="30" rx="9" fill="#000"/>
+            <rect x="27" y="63" width="30" height="30" rx="9" fill="#000"/>
+            <rect x="63" y="63" width="30" height="30" rx="9" fill="#000"/>
+          </mask>
+        </defs>
+        <rect x="12" y="12" width="96" height="96" rx="27" fill="url(#lgGear)" mask="url(#lgCells)"/>
+        <rect x="12" y="12" width="96" height="96" rx="27" fill="url(#lgGloss)" mask="url(#lgCells)"/>
+      </svg>
+    </div>
+    <div>
+      <div class="top-name">小百软件管家<span class="brand-sign" title="百帮客出品"><img class="bs-light" src="data:image/png;base64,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" alt="百帮客"><img class="bs-dark" src="data:image/png;base64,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" alt="百帮客"></span></div>
+      <div class="top-sub">离线包集中安装 · 已装软件一键卸载 · 清爽无捆绑</div>
+    </div>
+    <div class="admin-badge" id="adminBadge">检测权限中…</div>
+    <button class="admin-switch ic-shield" id="adminSwitch" style="display:none">切换为管理员</button>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active ic-install" data-page="install">软件安装</div>
+    <div class="tab ic-trash" data-page="uninstall">软件卸载</div>
+  </div>
+
+  <!-- 安装页 -->
+  <div class="page active" id="page-install">
+    <div class="toolbar">
+      <div class="toolbar-row">
+        <label>离线包目录</label>
+        <input class="input" id="pkgDir" placeholder="存放 exe/msi 安装包的目录">
+        <button class="btn ic-check" id="btnSetDir">应用</button>
+        <button class="btn ic-sync" id="btnRefreshPkg">刷新列表</button>
+      </div>
+      <div class="toolbar-row">
+        <label>默认安装目录</label>
+        <input class="input" id="installDir" placeholder="软件强制安装到此目录">
+        <button class="btn ic-check" id="btnSetInstallDir">保存</button>
+      </div>
+      <div class="hint" id="installHint">
+        安装时按安装包类型套用静默参数并<b>指定到上述目录</b>，同时跳过向导里的捆绑/推荐选项；部分软件不支持改目录会如实提示。
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="toolbar-row">
+        <input class="input" id="searchInstall" placeholder="搜索已下载的软件（支持模糊名称）">
+        <button class="btn ic-search" id="btnSearch">搜索</button>
+        <button class="btn ic-sparkle" id="btnEnrichAll" title="对版本/发布者/分类/简介为空的安装包，用本地规则+联网检索补全">补全空缺信息</button>
+        <label style="display:flex;align-items:center;gap:5px;white-space:nowrap;cursor:pointer">
+          <input type="checkbox" id="autoEnrich" checked> 自动联网补全
+        </label>
+      </div>
+      <div class="toolbar-row">
+        <input class="input" id="onlineQuery" placeholder="本地没找到？输入软件名联网定位官方安装包并下载到列表">
+        <button class="btn primary ic-search" id="btnFindOnline">联网找软件</button>
+      </div>
+      <div class="hint" id="enrichTip">扫描后会自动补全空缺信息并保存在本机；也可随时点「补全空缺信息」重试。联网下载只会放进离线包目录，不会自动安装。</div>
+    </div>
+
+    <div class="cats" id="installCats"></div>
+    <div class="list-head">
+      <span class="count" id="pkgCount">加载中…</span>
+      <span class="spacer"></span>
+      <button class="btn ic-checkall" id="btnSelAllPkg">全选</button>
+      <button class="btn ic-clear" id="btnSelNonePkg">清空</button>
+    </div>
+    <div class="table-list">
+      <div class="tbl-head install"><span></span><span>图标</span><span>软件名称</span><span>版本 / 发布者</span><span>分类</span><span>大小</span><span>简介</span></div>
+      <div id="pkgList"></div>
+    </div>
+
+    <div class="actionbar">
+      <span class="sel">已选 <b id="pkgSelCount">0</b> 个软件</span>
+      <span class="spacer"></span>
+      <button class="btn primary ic-download" id="btnInstall">开始安装</button>
+    </div>
+  </div>
+
+  <!-- 卸载页 -->
+  <div class="page" id="page-uninstall">
+    <div class="toolbar">
+      <div class="toolbar-row">
+        <input class="input" id="searchUninstall" placeholder="搜索已安装软件（支持模糊名称）">
+        <button class="btn ic-sync" id="btnRefreshInstalled">重新检测</button>
+        <span class="hint" style="margin:0">包含系统自带应用，卸载前请确认</span>
+      </div>
+    </div>
+    <div class="list-head">
+      <span class="count" id="appCount">加载中…</span>
+      <span class="spacer"></span>
+      <button class="btn ic-checkall" id="btnSelAllApp">全选</button>
+      <button class="btn ic-clear" id="btnSelNoneApp">清空</button>
+    </div>
+    <div class="table-list">
+      <div class="tbl-head uninstall"><span></span><span>图标</span><span>软件名称</span><span>版本 / 发布者</span><span>安装目录</span><span>类型</span></div>
+      <div id="appList"></div>
+    </div>
+
+    <div class="actionbar">
+      <span class="sel">已选 <b id="appSelCount">0</b> 个软件</span>
+      <span class="spacer"></span>
+      <button class="btn danger ic-trash" id="btnUninstall">开始卸载</button>
+    </div>
+  </div>
+
+  <footer>
+    <img class="footer-qr" src="/api/qr" alt="公众号二维码">
+    <div class="footer-brand">小百出品 · 必是精品</div>
+    <div class="footer-sub">扫码关注公众号，获取更多实用工具与电脑知识</div>
+    <div class="footer-note">小百软件管家 v1.0 · 清爽装卸<br>软件信息取自本机，不上传；卸载/安装操作请自行确认目标</div>
+  </footer>
+</div>
+
+<div class="mask" id="findMask">
+  <div class="modal find-modal">
+    <h3>联网找官方安装包</h3>
+    <div class="sub" id="findSub">正在检索…</div>
+    <div class="find-list" id="findList"></div>
+    <div style="margin-top:16px;text-align:right;display:flex;gap:10px;justify-content:flex-end">
+      <button class="btn ic-x" id="btnCloseFind">关闭</button>
+      <button class="btn primary ic-download" id="btnDownloadSel">下载选中到离线包</button>
+    </div>
+  </div>
+</div>
+
+<div class="mask" id="mask">
+  <div class="modal">
+    <h3 id="taskTitle">正在执行…</h3>
+    <div class="sub" id="taskSub">请稍候，完成后会显示每一项的结果</div>
+    <div class="progress"><i id="progressBar"></i></div>
+    <div class="result-list" id="resultList"></div>
+    <div style="margin-top:16px;text-align:right">
+      <button class="btn primary ic-check" id="btnCloseModal">完成</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  let cfg = {};
+  let pkgs = [], pkgSel = new Set(), pkgCat = '全部';
+  let apps = [], appSel = new Set();
+  let findCands = [], findSel = new Set();
+  let taskTimer = null, enrichRunning = false;
+
+  function toast(msg){
+    const t=$('toast'); t.textContent=msg; t.classList.add('show');
+    clearTimeout(t._timer); t._timer=setTimeout(()=>t.classList.remove('show'),2600);
+  }
+  async function api(path, opts){
+    const r = await fetch(path, opts);
+    return await r.json();
+  }
+  function post(path, data){
+    return api(path, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)});
+  }
+
+  // ---- 页签 ----
+  function showPage(page){
+    document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active', t.dataset.page===page));
+    document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active', p.id==='page-'+page));
+    if(location.hash!=='#'+page){ history.replaceState(null,'','#'+page); }
+  }
+  document.querySelectorAll('.tab').forEach(tab=>{
+    tab.onclick=()=>showPage(tab.dataset.page);
+  });
+  window.addEventListener('hashchange',()=>{
+    const p=(location.hash||'').replace('#','');
+    if(p==='install'||p==='uninstall'){ showPage(p); }
+  });
+
+  // ---- 权限切换（无缝：当前标签页原地跳转管理员版）----
+  async function switchAdmin(){
+    const btn=$('adminSwitch');
+    btn.disabled=true; const old=btn.textContent; btn.textContent='正在请求授权…';
+    try{
+      const r=await post('/api/elevate',{});
+      if(!r.ok){ toast(r.message||'提权失败，请右键以管理员身份运行'); btn.disabled=false; btn.textContent=old; return; }
+      btn.textContent='等待授权…';
+      const port=r.port, token=r.token;
+      const deadline=Date.now()+60000; // 最多等 60 秒（含用户点 UAC 的时间）
+      const poll=async()=>{
+        try{
+          const s=await api('/api/elevate_status?token='+encodeURIComponent(token)+'&t='+Date.now());
+          if(s.ready && s.port){
+            btn.textContent='切换中…';
+            const hash=location.hash||'#install';
+            // 通知旧进程退出，随后把当前标签页导航到管理员版（replace 不产生历史记录）
+            try{ post('/api/elevate_done',{}); }catch(e){}
+            location.replace('http://127.0.0.1:'+s.port+'/'+hash);
+            return;
+          }
+        }catch(e){}
+        if(Date.now()<deadline){ setTimeout(poll,600); }
+        else{ toast('授权超时或已取消，请右键以管理员身份运行'); btn.disabled=false; btn.textContent=old; }
+      };
+      setTimeout(poll,800);
+    }catch(e){ toast('提权请求失败'); btn.disabled=false; btn.textContent=old; }
+  }
+
+  // ---- 初始化 ----
+  async function init(){
+    $('adminSwitch').onclick=switchAdmin;
+    try{
+      const h = await api('/api/health');
+      const b=$('adminBadge');
+      if(h.admin){ b.textContent='管理员权限 · 可装卸系统软件'; b.className='admin-badge ok'; $('adminSwitch').style.display='none'; }
+      else{ b.textContent='普通权限 · 系统级软件需管理员运行'; b.className='admin-badge no'; $('adminSwitch').style.display=''; }
+    }catch(e){}
+    const hp=(location.hash||'').replace('#','');
+    if(hp==='install'||hp==='uninstall'){ showPage(hp); }
+    cfg = await api('/api/config');
+    $('pkgDir').value = cfg.packages_dir||'';
+    $('installDir').value = cfg.install_dir||'';
+    // 自动补全开关（记住用户选择，默认开启）
+    const autoSaved = localStorage.getItem('xb_auto_enrich');
+    $('autoEnrich').checked = autoSaved===null ? true : autoSaved==='1';
+    $('autoEnrich').onchange=()=>{
+      localStorage.setItem('xb_auto_enrich', $('autoEnrich').checked?'1':'0');
+      if($('autoEnrich').checked) autoEnrichGaps();
+    };
+    await loadPackages();
+    await loadInstalled();
+  }
+
+  // ---- 安装页 ----
+  async function loadPackages(force){
+    $('pkgCount').textContent='扫描中…';
+    const d = await api('/api/packages'+(force?'?force=1':''));
+    if(d.error && !d.packages){ $('pkgCount').textContent=d.error; return; }
+    pkgs = d.packages||[];
+    renderCats(d.categories||[]);
+    renderPkgs();
+    // 扫描完成后自动在后台补全空缺信息（结果会持久化到本地）
+    autoEnrichGaps();
+  }
+  function renderCats(cats){
+    const box=$('installCats'); box.innerHTML='';
+    const all=[{name:'全部',count:pkgs.length},...cats];
+    all.forEach(c=>{
+      const el=document.createElement('div');
+      el.className='cat'+(pkgCat===c.name?' active':'');
+      el.textContent=c.name+' ('+c.count+')';
+      el.onclick=()=>{ pkgCat=c.name; renderCats(cats); renderPkgs(); };
+      box.appendChild(el);
+    });
+  }
+  function renderPkgs(){
+    const kw=($('searchInstall').value||'').trim().toLowerCase();
+    const list=pkgs.filter(p=>{
+      const catOk = pkgCat==='全部'||p.category===pkgCat;
+      const kwOk = !kw||p.name.toLowerCase().includes(kw)||(p.filename||'').toLowerCase().includes(kw);
+      return catOk&&kwOk;
+    });
+    const box=$('pkgList');
+    if(!list.length){
+      box.innerHTML='<div class="empty"><div class="big">◇</div>'+
+        '<div class="t">'+(pkgs.length?'没有匹配的安装包':'离线包目录为空')+'</div>'+
+        '<div>把 exe/msi 安装包放到「'+esc(cfg.packages_dir||'离线包目录')+'」后点刷新</div></div>';
+    }else{
+      box.innerHTML=list.map(p=>itemHtml(p,'pkg')).join('');
+      box.querySelectorAll('.row').forEach(el=>{
+        el.onclick=()=>toggleSel(el.dataset.id,pkgSel,'pkgSelCount');
+      });
+    }
+    $('pkgCount').textContent='共 '+list.length+' 个安装包'+(kw?'（已筛选）':'');
+    updateSelCount(pkgSel,'pkgSelCount');
+  }
+  function itemHtml(p,type){
+    const sel = (type==='pkg'?pkgSel:appSel).has(p.key||p.path);
+    const key = esc(p.key||p.path);
+    const icon = p.icon?'<img src="'+p.icon+'" alt="">':'◩';
+    const cb = '<div class="checkbox"></div>';
+    const ico = '<div class="ico">'+icon+'</div>';
+    if(type==='pkg'){
+      const meta = esc([p.version,p.publisher].filter(Boolean).join(' · ')||'—');
+      const cat = esc(p.category||'其他');
+      const size = esc(p.size_text||'—');
+      const desc = esc(p.description||'—');
+      return '<div class="row install'+(sel?' selected':'')+'" data-id="'+key+'">'+
+        cb+ico+'<div class="name" title="'+key+'">'+esc(p.name||'')+'</div>'+
+        '<div class="cell" title="'+meta+'">'+meta+'</div>'+
+        '<div class="cell">'+cat+'</div>'+
+        '<div class="cell cell-size">'+size+'</div>'+
+        '<div class="desc" title="'+desc+'">'+desc+'</div></div>';
+    }
+    let typ='软件';
+    if(p.system) typ='系统组件';
+    else if(p.source==='appx') typ='商店应用';
+    let tagHtml='<span class="tag kind">'+typ+'</span>';
+    if(p.system) tagHtml='<span class="tag sys">系统组件</span>';
+    else if(p.source==='appx') tagHtml='<span class="tag appx">商店应用</span>';
+    else if(p.stale) tagHtml='<span class="tag stale">已失效</span>';
+    const meta = esc([p.version,p.publisher].filter(Boolean).join(' · ')||'—');
+    const loc = esc(p.location||'—');
+    // 名称列只显示名称；类型标签只在"类型"列显示一次，避免重复啰嗦
+    return '<div class="row uninstall'+(sel?' selected':'')+(p.stale?' stale':'')+'" data-id="'+key+'"'+
+      (p.stale?' title="卸载程序已不存在，可能已被卸载，请点刷新列表"':'')+'>'+
+      cb+ico+'<div class="name" title="'+esc(p.name||'')+'">'+esc(p.name||'')+'</div>'+
+      '<div class="cell cell-meta" title="'+meta+'">'+meta+'</div>'+
+      '<div class="cell cell-loc" title="'+loc+'">'+loc+'</div>'+
+      '<div class="cell">'+tagHtml+'</div></div>';
+  }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function toggleSel(id,set,countId){
+    if(set.has(id)) set.delete(id); else set.add(id);
+    const el=document.querySelector('.row[data-id="'+CSS.escape(id)+'"]');
+    if(el) el.classList.toggle('selected');
+    updateSelCount(set,countId);
+  }
+  function updateSelCount(set,id){ $(id).textContent=set.size; }
+
+  // ---- 卸载页 ----
+  async function loadInstalled(force){
+    $('appCount').textContent='读取中（可能需要十几秒）…';
+    const d=await api('/api/installed'+(force?'?force=1':''));
+    if(d.error&&!d.apps){ $('appCount').textContent=d.error; return; }
+    apps=d.apps||[];
+    renderApps();
+  }
+  function renderApps(){
+    const kw=($('searchUninstall').value||'').trim().toLowerCase();
+    const list=apps.filter(a=>!kw||a.name.toLowerCase().includes(kw)||(a.publisher||'').toLowerCase().includes(kw));
+    const box=$('appList');
+    if(!list.length){
+      box.innerHTML='<div class="empty"><div class="big">◇</div><div class="t">没有匹配的软件</div></div>';
+    }else{
+      box.innerHTML=list.map(a=>itemHtml(a,'app')).join('');
+      box.querySelectorAll('.row').forEach(el=>{
+        el.onclick=()=>{
+          if(el.classList.contains('stale')){ toast('该项卸载器已不存在，可能已被卸载，请点右上角刷新列表'); return; }
+          toggleSel(el.dataset.id,appSel,'appSelCount');
+        };
+      });
+    }
+    $('appCount').textContent='共 '+list.length+' 个已安装程序'+(kw?'（已筛选）':'');
+    updateSelCount(appSel,'appSelCount');
+  }
+
+  // ---- 全选/清空 ----
+  function selectAll(type){
+    const kw=($('searchInstall').value||'').trim().toLowerCase();
+    if(type==='pkg'){ pkgs.forEach(p=>pkgSel.add(p.key||p.path)); }
+    else{ apps.forEach(a=>{ if(!a.stale) appSel.add(a.key||a.path); }); }
+    renderPkgs(); renderApps();
+  }
+  function selectNone(type){
+    if(type==='pkg') pkgSel.clear(); else appSel.clear();
+    renderPkgs(); renderApps();
+  }
+
+  // ---- 补全安装包信息 ----
+  function hasGap(p){
+    return !(p.version||'').trim() || !(p.publisher||'').trim() ||
+           !(p.category||'').trim() || p.category==='其他' || !(p.description||'').trim();
+  }
+  function isGarbledName(name){
+    const s=(name||'').trim();
+    // 长数字串、纯字母数字无中文且像文件名的，视为乱码
+    return /\d{6,}/.test(s) || /^[a-z0-9_\-.]+$/i.test(s);
+  }
+  async function enrichOne(p){
+    const r=await post('/api/enrich',{package:p,web:true});
+    if(!r.ok || !r.fields) return {ok:false, note:r.error||'补全失败'};
+    const f=r.fields, saved={};
+    // 名称：乱码文件名用识别出的标准名替换；否则只填空缺
+    if(f.name && (isGarbledName(p.name) || !(p.name||'').trim())){ p.name=f.name; saved.name=f.name; }
+    // 版本/发布者：只填空缺（不覆盖已有真实信息）
+    if(!(p.version||'').trim() && f.version){ p.version=f.version; saved.version=f.version; }
+    if(!(p.publisher||'').trim() && f.publisher){ p.publisher=f.publisher; saved.publisher=f.publisher; }
+    // 分类：空缺或"其他"时用识别结果覆盖
+    if((!(p.category||'').trim()||p.category==='其他') && f.category){ p.category=f.category; saved.category=f.category; }
+    // 简介：只填空缺
+    if(!(p.description||'').trim() && f.description){ p.description=f.description; saved.description=f.description; }
+    // 持久化：下次扫描自动回填，不再重复联网
+    if(Object.keys(saved).length && p.path){
+      try{ await post('/api/enrich_save',{path:p.path,fields:saved}); }catch(e){}
+    }
+    return {ok:true, fields:f, saved:saved, sources:r.sources||{}, note:r.note||''};
+  }
+  // 扫描后自动后台补全（并发 3 个），结果持久化，下次不再重复联网
+  async function autoEnrichGaps(){
+    if(enrichRunning || !$('autoEnrich').checked) return;
+    const gaps=pkgs.filter(hasGap);
+    if(!gaps.length) return;
+    enrichRunning=true;
+    $('enrichTip').textContent='正在自动补全 '+gaps.length+' 个安装包的信息，请稍候…';
+    let idx=0, okCount=0;
+    async function worker(){
+      while(true){
+        const i=idx++;
+        if(i>=gaps.length) break;
+        try{ const r=await enrichOne(gaps[i]); if(r.ok && Object.keys(r.saved||{}).length) okCount++; }catch(e){}
+      }
+    }
+    await Promise.all([worker(),worker(),worker()]);
+    enrichRunning=false;
+    renderCatsFromPkgs(); renderPkgs();
+    $('enrichTip').textContent='已自动补全 '+okCount+'/'+gaps.length+' 个；结果已保存在本机，也可点「补全空缺信息」重试';
+  }
+  $('btnEnrichAll').onclick=async()=>{
+    if(enrichRunning){ toast('正在补全中，请稍候'); return; }
+    const gaps=pkgs.filter(hasGap);
+    if(!gaps.length){ toast('所有安装包信息都已完整'); return; }
+    enrichRunning=true;
+    const btn=$('btnEnrichAll'); btn.disabled=true; btn.textContent='补全中…';
+    $('enrichTip').textContent='正在补全 '+gaps.length+' 个安装包，请稍候…';
+    let okCount=0;
+    for(const p of gaps){
+      try{ const r=await enrichOne(p); if(r.ok) okCount++; }catch(e){}
+    }
+    enrichRunning=false;
+    btn.disabled=false; btn.textContent='补全空缺信息';
+    renderCatsFromPkgs(); renderPkgs();
+    $('enrichTip').textContent='补全完成：'+okCount+'/'+gaps.length+' 个已更新并保存在本机';
+    toast('补全完成：'+okCount+'/'+gaps.length+' 个已更新');
+  };
+  function renderCatsFromPkgs(){
+    // 补全分类后重建分类栏
+    const cats={};
+    pkgs.forEach(p=>{ const c=p.category||'其他'; cats[c]=(cats[c]||0)+1; });
+    renderCats(Object.keys(cats).map(name=>({name,count:cats[name]})));
+  }
+
+  // ---- 联网找软件（本地没有的安装包）----
+  function letterColor(name){
+    const palette=['#a67c00','#0891b2','#b45309','#db2777','#ea580c','#059669','#2563eb','#7c2d12'];
+    let h=0; for(const ch of (name||'')) h=(h*31+ch.charCodeAt(0))>>>0;
+    return palette[h%palette.length];
+  }
+  function showFindModal(sub){
+    $('findSub').textContent=sub;
+    $('findList').innerHTML='<div class="find-empty">正在联网检索，请稍候…</div>';
+    findSel.clear();
+    $('findMask').classList.add('show');
+  }
+  function renderFind(q, note){
+    $('findSub').textContent='「'+q+'」'+(note||'')+' · 共 '+findCands.length+' 个候选';
+    if(!findCands.length){
+      $('findList').innerHTML='<div class="find-empty">未找到相关安装包，请检查软件名或网络后重试。</div>';
+      return;
+    }
+    $('findList').innerHTML=findCands.map((c,i)=>{
+      const badge=c.official?'<span class="badge-official">官网来源</span>':'';
+      const src=c.source_url?'<a class="src-link" href="'+esc(c.source_url)+'" target="_blank" rel="noopener noreferrer" data-src="'+esc(c.source_url)+'">查看来源页 ↗</a>':'';
+      const dl=c.direct_url?'<button class="btn ic-download" data-dl="'+i+'">下载此项</button>':'';
+      const nm=c.name||c.title||'';
+      const ico=c.icon?'<img src="'+esc(c.icon)+'" alt="">':'<span class="letter" style="background:'+letterColor(nm)+'">'+esc(nm.slice(0,1).toUpperCase()||'◩')+'</span>';
+      return '<div class="find-item'+(c.official?' official':'')+'" data-i="'+i+'">'+
+        '<div class="checkbox"></div><div class="find-ico">'+ico+'</div>'+
+        '<div><div class="nm">'+badge+esc(nm)+'</div>'+
+        '<div class="meta">'+esc(c.title||'')+'</div>'+
+        '<div class="meta">'+esc([c.publisher,c.source].filter(Boolean).join(' · '))+
+          (c.note?' · '+esc(c.note):'')+'</div>'+
+        '<div class="meta">'+src+'</div></div>'+
+        '<div>'+dl+'</div></div>';
+    }).join('');
+    $('findList').querySelectorAll('.find-item').forEach(el=>{
+      el.onclick=(e)=>{
+        if(e.target.closest('a')||e.target.closest('button[data-dl]')) return;
+        const i=el.dataset.i;
+        if(findSel.has(i)) findSel.delete(i); else findSel.add(i);
+        el.classList.toggle('selected');
+      };
+    });
+    $('findList').querySelectorAll('a.src-link').forEach(a=>{
+      a.onclick=(e)=>{
+        e.preventDefault(); e.stopPropagation();
+        window.open(a.getAttribute('data-src')||a.href,'_blank','noopener,noreferrer');
+      };
+    });
+    $('findList').querySelectorAll('button[data-dl]').forEach(btn=>{
+      btn.onclick=(e)=>{ e.stopPropagation(); downloadFind([findCands[Number(btn.dataset.dl)]]); };
+    });
+  }
+  async function downloadFind(items){
+    const r=await post('/api/download',{candidates:items,dest_dir:cfg.packages_dir});
+    if(!r.ok||!r.task_id){ toast('提交下载失败：'+(r.error||'未知错误')); return; }
+    $('findMask').classList.remove('show');
+    startTask('下载安装包',r.task_id,async(t)=>{
+      await loadPackages(true);
+      const ok=t.results.filter(x=>x.ok).length;
+      toast(ok?('下载完成 '+ok+' 个，已加入安装列表'):'下载未成功，请查看结果');
+    });
+  }
+
+  // ---- 执行任务 ----
+  function showTaskModal(title, sub){
+    $('taskTitle').textContent=title;
+    $('taskSub').textContent=sub;
+    $('progressBar').style.width='0';
+    $('resultList').innerHTML='';
+    $('mask').classList.add('show');
+  }
+  function startTask(title, taskId, onDone){
+    showTaskModal(title, '正在依次处理，完成后显示结果');
+    clearInterval(taskTimer);
+    let fails=0;
+    taskTimer=setInterval(async()=>{
+      try{
+        const t=await api('/api/task?id='+taskId);
+        if(!t.id) return;
+        $('progressBar').style.width=(t.total?Math.round(t.done/t.total*100):0)+'%';
+        $('resultList').innerHTML=t.results.map(r=>
+          '<div class="result '+(r.ok?'ok':'fail')+'"><span class="mark">'+(r.ok?'✓':'✕')+'</span>'+
+          '<div><div class="nm">'+esc(r.name)+'</div>'+
+          '<div class="note">'+esc(r.error||r.note||'')+'</div></div></div>'
+        ).join('');
+        if(t.status==='finished'){
+          clearInterval(taskTimer);
+          $('taskSub').textContent='完成：'+t.results.filter(r=>r.ok).length+' 成功 / '+t.total+' 总计';
+          if(typeof onDone==='function') onDone(t);
+        }
+      }catch(e){
+        fails++;
+        if(fails>=3){ clearInterval(taskTimer); $('taskSub').textContent='查询任务状态失败：'+esc(e.message||e); }
+      }
+    },800);
+  }
+  function taskError(title, msg){
+    showTaskModal(title, '提交失败');
+    $('resultList').innerHTML='<div class="result fail"><span class="mark">✕</span>'+
+      '<div><div class="nm">操作未能执行</div><div class="note">'+esc(msg)+'</div></div></div>';
+    $('progressBar').style.width='100%';
+    clearInterval(taskTimer);
+  }
+
+  // ---- 事件绑定 ----
+  $('btnSetDir').onclick=async()=>{
+    const r=await post('/api/config',{packages_dir:$('pkgDir').value.trim()});
+    if(r.ok){ cfg=r.config; await loadPackages(true); toast('离线包目录已更新'); }
+    else toast('保存失败：'+r.error);
+  };
+  $('btnRefreshPkg').onclick=()=>loadPackages(true);
+  $('btnSetInstallDir').onclick=async()=>{
+    const r=await post('/api/config',{install_dir:$('installDir').value.trim()});
+    if(r.ok){ cfg=r.config; toast('默认安装目录已保存'); } else toast('保存失败：'+r.error);
+  };
+  $('btnSearch').onclick=renderPkgs;
+  $('searchInstall').oninput=renderPkgs;
+  $('searchUninstall').oninput=renderApps;
+  $('btnRefreshInstalled').onclick=()=>loadInstalled(true);
+  $('btnFindOnline').onclick=async()=>{
+    const q=$('onlineQuery').value.trim();
+    if(!q){ toast('请输入软件名称'); return; }
+    showFindModal('正在检索「'+q+'」的官方安装包…');
+    const btn=$('btnFindOnline'); btn.disabled=true; btn.textContent='检索中…';
+    try{
+      const r=await api('/api/find?q='+encodeURIComponent(q));
+      findCands=r.candidates||[];
+      renderFind(q,r.note||'');
+    }catch(e){
+      findCands=[];
+      renderFind(q,'检索失败：'+(e.message||e));
+    }
+    btn.disabled=false; btn.textContent='联网找软件';
+  };
+  $('onlineQuery').onkeydown=(e)=>{ if(e.key==='Enter') $('btnFindOnline').click(); };
+  $('btnCloseFind').onclick=()=>$('findMask').classList.remove('show');
+  $('btnDownloadSel').onclick=()=>{
+    const items=findCands.filter((_,i)=>findSel.has(String(i)));
+    if(!items.length){ toast('请先勾选要下载的安装包'); return; }
+    downloadFind(items);
+  };
+  $('btnSelAllPkg').onclick=()=>selectAll('pkg');
+  $('btnSelNonePkg').onclick=()=>selectNone('pkg');
+  $('btnSelAllApp').onclick=()=>selectAll('app');
+  $('btnSelNoneApp').onclick=()=>selectNone('app');
+
+  $('btnInstall').onclick=async()=>{
+    const items=pkgs.filter(p=>pkgSel.has(p.key||p.path));
+    if(!items.length){ toast('请先勾选要安装的软件'); return; }
+    if(!confirm('将依次安装 '+items.length+' 个软件到：\n'+$('installDir').value+'\n\n确认继续？')) return;
+    showTaskModal('软件安装', '正在提交安装任务…');
+    try{
+      const r=await post('/api/install',{packages:items,install_dir:$('installDir').value.trim()});
+      if(r.ok && r.task_id) startTask('软件安装',r.task_id,async(t)=>{
+        // 安装完成后刷新已装列表，让新装的软件出现在卸载页
+        try{ await loadInstalled(true); }catch(e){}
+        const ok=t.results.filter(x=>x.ok).length;
+        toast(ok? ('安装完成 '+ok+' 个，已装列表已更新') : '安装未成功，请查看结果');
+      });
+      else taskError('软件安装', r.error||'服务未返回任务编号');
+    }catch(e){ taskError('软件安装', '请求失败：'+(e.message||e)); }
+  };
+  $('btnUninstall').onclick=async()=>{
+    const list=apps.filter(a=>appSel.has(a.key||a.path));
+    if(!list.length){ toast('请先勾选要卸载的软件'); return; }
+    const sysCount=list.filter(a=>a.system||a.source==='appx').length;
+    let msg='将依次卸载 '+list.length+' 个软件';
+    if(sysCount) msg+='\n\n其中 '+sysCount+' 个是系统组件/商店应用，卸载后可能影响系统功能！';
+    msg+='\n\n此操作不可撤销，确认继续？';
+    if(!confirm(msg)) return;
+    showTaskModal('软件卸载', '正在提交卸载任务…');
+    try{
+      const r=await post('/api/uninstall',{apps:list});
+      if(r.ok && r.task_id) startTask('软件卸载',r.task_id,async(t)=>{
+        // 卸载完成后强制刷新已装列表：已卸载的软件会立即从列表消失
+        appSel.clear();
+        await loadInstalled(true);
+        const ok=t.results.filter(x=>x.ok).length;
+        toast(ok? ('卸载完成 '+ok+' 个，列表已刷新'):'卸载未成功，请查看结果');
+      });
+      else taskError('软件卸载', r.error||'服务未返回任务编号');
+    }catch(e){ taskError('软件卸载', '请求失败：'+(e.message||e)); }
+  };
+  $('btnCloseModal').onclick=()=>{ $('mask').classList.remove('show'); clearInterval(taskTimer); };
+
+  init();
+})();
+</script>
+</body>
+</html>
