@@ -22,7 +22,7 @@ import enrich
 import download as downloader
 import sysutil
 
-BASE = Path(__file__).resolve().parent
+BASE = Path(sysutil.app_base_dir())
 EMBEDDED_HTML: str = ""
 EMBEDDED_QR: str = ""  # base64 编码的二维码 PNG（打包时注入）
 CONFIG_PATH = BASE / "config.json"
@@ -44,18 +44,31 @@ DEFAULT_CONFIG = {
 
 
 def load_config() -> dict:
+    """读配置；相对路径按当前程序目录重定位，离线包目录失效时回退默认。
+
+    这样整目录拷到其它电脑后，无需手改 config.json 里写死的旧盘符路径。
+    """
+    cfg = dict(DEFAULT_CONFIG)
     try:
         if CONFIG_PATH.exists():
-            data = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
-            return {**DEFAULT_CONFIG, **data}
+            cfg.update(json.loads(CONFIG_PATH.read_text(encoding="utf-8")))
     except Exception:
         pass
-    return dict(DEFAULT_CONFIG)
+    for key in ("packages_dir", "install_dir"):
+        if cfg.get(key):
+            cfg[key] = sysutil.resolve_config_path(cfg[key])
+    if not cfg.get("packages_dir") or not os.path.isdir(cfg["packages_dir"]):
+        cfg["packages_dir"] = DEFAULT_CONFIG["packages_dir"]
+    return cfg
 
 
 def save_config(cfg: dict) -> None:
+    """写配置；离线包目录存相对路径，默认安装目录维持绝对路径。"""
     try:
-        CONFIG_PATH.write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")
+        out = dict(cfg)
+        if out.get("packages_dir"):
+            out["packages_dir"] = sysutil.to_relative_path(out["packages_dir"])
+        CONFIG_PATH.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
     except Exception:
         pass
 

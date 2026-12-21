@@ -460,13 +460,50 @@ def human_size(n: int) -> str:
 
 
 def app_base_dir() -> str:
-    """程序所在目录（单文件版=脚本目录，源码版=工程目录）。"""
+    """程序所在目录（打包后=exe 所在目录，源码版=脚本所在目录）。
+
+    打包后必须用 sys.executable：exe 从快捷方式/其它工作目录启动时，
+    sys.argv[0] 与 __file__ 都不可靠，只有 sys.executable 恒指向 exe 本体。
+    """
+    if getattr(sys, "frozen", False):
+        return os.path.dirname(os.path.abspath(sys.executable))
     return os.path.dirname(os.path.abspath(sys.argv[0]))
 
 
 def default_packages_dir() -> str:
     """默认离线包目录：程序目录下的 安装包。"""
     return os.path.join(app_base_dir(), "安装包")
+
+
+def resolve_config_path(path: str, base: str = None) -> str:
+    """把配置中的路径解析为绝对路径；相对路径基于当前程序目录。
+
+    这样换电脑后，即使整目录被拷到另一个盘符/路径，相对记录也能自动跟随。
+    """
+    if not path:
+        return path
+    base = base or app_base_dir()
+    if os.path.isabs(path):
+        return os.path.normpath(path)
+    return os.path.normpath(os.path.join(base, path))
+
+
+def to_relative_path(path: str, base: str = None) -> str:
+    """把位于程序目录内的绝对路径转相对路径，便于整目录迁移。
+
+    程序目录之外的路径（如默认安装目录 D:\\Program Files）保持绝对路径。
+    """
+    if not path:
+        return path
+    base = base or app_base_dir()
+    try:
+        abs_path = os.path.abspath(path)
+        abs_base = os.path.abspath(base)
+        if os.path.commonpath([abs_base, abs_path]) == abs_base:
+            return os.path.relpath(abs_path, abs_base)
+    except Exception:
+        pass
+    return path
 
 
 def ensure_dir(path: str) -> bool:
