@@ -40,3 +40,6 @@ build_*/
 dist/
 *.spec
 *_debug.exe
+
+# 配色改版前的临时备份（不入库）
+_backup_*/

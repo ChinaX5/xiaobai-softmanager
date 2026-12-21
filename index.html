@@ -6,19 +6,19 @@
 <title>小百软件管家 · 软件装卸一站搞定</title>
 <style>
 :root{
-  /* GitHub Primer 风格：中性灰阶 + 克制蓝，全站一套色，界面不用黄 */
-  --brand:#0969da;--brand-deep:#0757ba;--brand-soft:#ddf4ff;--brand-line:#54aeff;
-  --ink:#1f2328;--on-brand:#ffffff;
-  --bg:#f6f8fa;--card:#ffffff;--text:#1f2328;--muted:#59636e;--border:#d1d9e0;
-  --primary:var(--brand);--primary-soft:var(--brand-soft);--success:#1a7f37;--warn:#9a6700;--danger:#cf222e;
-  --shadow:0 1px 0 rgba(31,35,40,.04);--radius:10px;
-  --input-bg:#ffffff;--hover-bg:#f3f4f6;--bar-bg:rgba(255,255,255,.86);--toast-bg:#24292f;--toast-fg:#fff;
-  --mask-bg:rgba(31,35,40,.5);
+  /* Ant Design 5 风格：克制的蓝 + 中性灰阶，全站一套色，界面不用黄 */
+  --brand:#1677ff;--brand-deep:#4096ff;--brand-soft:#e6f4ff;--brand-line:#91caff;
+  --ink:rgba(0,0,0,.88);--on-brand:#ffffff;
+  --bg:#f5f5f5;--card:#ffffff;--text:rgba(0,0,0,.88);--muted:rgba(0,0,0,.65);--border:#d9d9d9;
+  --primary:var(--brand);--primary-soft:var(--brand-soft);--success:#52c41a;--warn:#faad14;--danger:#ff4d4f;
+  --shadow:0 1px 2px rgba(0,0,0,.03);--radius:8px;
+  --input-bg:#ffffff;--hover-bg:rgba(0,0,0,.04);--bar-bg:rgba(255,255,255,.86);--toast-bg:#262626;--toast-fg:#fff;
+  --mask-bg:rgba(0,0,0,.45);
   /* 语义浅底/描边（深色主题会覆盖） */
-  --sys-bg:#ddf4ff;--sys-fg:#0550ae;--official-bg:#dafbe1;--official-bd:#4ac26b;
-  --offbadge-bg:#dafbe1;--offbadge-fg:#0a3622;--stale-bg:#f6f8fa;--stale-fg:#8c959f;--stale-bd:#d1d9e0;
-  --find-hover:#f6f8fa;--num:#0969da;--link:#0969da;--ok-bg:#dafbe1;--fail-bg:#ffebe9;
-  --ok-bd:#4ac26b;--fail-bd:#ff8182;--hair:rgba(31,35,40,.06);
+  --sys-bg:#e6f4ff;--sys-fg:#0958d9;--official-bg:#f6ffed;--official-bd:#73d13d;
+  --offbadge-bg:#f6ffed;--offbadge-fg:#135200;--stale-bg:#f5f5f5;--stale-fg:#8c8c8c;--stale-bd:#d9d9d9;
+  --find-hover:#f5f5f5;--num:#1677ff;--link:#1677ff;--ok-bg:#f6ffed;--fail-bg:#fff2f0;
+  --ok-bd:#73d13d;--fail-bd:#ff7875;--hair:rgba(0,0,0,.06);
   /* 动效令牌：时长与缓动，DESIGN.md 对齐 */
   --dur-fast:.15s;--dur:.28s;--dur-slow:.5s;--ease:cubic-bezier(.22,.8,.28,1);
   color-scheme:light dark;
@@ -26,15 +26,15 @@
 /* 深色主题：随系统自动切换。品牌黄与近黑对比基因保持不变 */
 @media(prefers-color-scheme:dark){
   :root{
-    --bg:#0d1117;--card:#161b22;--text:#e6edf3;--muted:#8b949e;--border:#30363d;
-    --brand:#4493f8;--brand-deep:#58a6ff;--brand-soft:#122d4a;--brand-line:#1f6feb;
-    --ink:#e6edf3;--on-brand:#ffffff;
-    --input-bg:#0d1117;--hover-bg:#21262d;--bar-bg:rgba(22,27,34,.82);--toast-bg:#e6edf3;--toast-fg:#0d1117;
-    --mask-bg:rgba(1,4,9,.6);--shadow:0 1px 0 rgba(255,255,255,.04);
-    --sys-bg:#122d4a;--sys-fg:#79c0ff;--official-bg:#0f2b1c;--official-bd:#238636;
-    --offbadge-bg:#0f2b1c;--offbadge-fg:#56d364;--stale-bg:#161b22;--stale-fg:#6e7681;--stale-bd:#30363d;
-    --find-hover:#21262d;--num:#58a6ff;--link:#58a6ff;--ok-bg:#0f2b1c;--fail-bg:#2d1316;
-    --ok-bd:#238636;--fail-bd:#6e2e36;--hair:rgba(255,255,255,.06);
+    --bg:#141414;--card:#1f1f1f;--text:rgba(255,255,255,.85);--muted:rgba(255,255,255,.55);--border:#424242;
+    --brand:#4096ff;--brand-deep:#69b1ff;--brand-soft:#111b2b;--brand-line:#435fd0;
+    --ink:rgba(255,255,255,.85);--on-brand:#ffffff;
+    --input-bg:#141414;--hover-bg:rgba(255,255,255,.08);--bar-bg:rgba(31,31,31,.86);--toast-bg:#e6edf3;--toast-fg:#141414;
+    --mask-bg:rgba(0,0,0,.6);--shadow:0 1px 2px rgba(255,255,255,.04);
+    --sys-bg:#111b2b;--sys-fg:#85b8ff;--official-bg:#162312;--official-bd:#49aa19;
+    --offbadge-bg:#162312;--offbadge-fg:#6abe39;--stale-bg:#1f1f1f;--stale-fg:#6b6b6b;--stale-bd:#424242;
+    --find-hover:rgba(255,255,255,.08);--num:#69b1ff;--link:#69b1ff;--ok-bg:#162312;--fail-bg:#2a1215;
+    --ok-bd:#49aa19;--fail-bd:#a8071a;--hair:rgba(255,255,255,.06);
   }
   .brand-sign .bs-light{display:none}.brand-sign .bs-dark{display:block}
 }
@@ -50,7 +50,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Micr
 /* 齿轮随主题自适应：浅色用石墨银灰，深色用亮银 */
 .top-name{font-weight:700;font-size:17px;display:flex;align-items:center;gap:7px}
 .top-sub{color:var(--muted);font-size:12px;margin-top:2px}
-.admin-badge{margin-left:auto;font-size:12px;padding:6px 12px;border-radius:8px;background:var(--card);border:1px solid var(--border);color:var(--muted)}
+.admin-badge{margin-left:auto;font-size:12px;padding:6px 12px;border-radius:6px;background:var(--card);border:1px solid var(--border);color:var(--muted)}
 .admin-badge.ok{color:var(--success);border-color:var(--ok-bd);background:var(--ok-bg)}
 .admin-badge.no{color:var(--warn);border-color:#d4a72c66;background:#fff8c5}
 .admin-switch{margin-left:8px;font-size:12px;height:32px;padding:0 14px;border-radius:6px;border:1px solid var(--brand);
@@ -176,10 +176,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Micr
 .modal{background:var(--card);border-radius:var(--radius);padding:24px;width:min(560px,92vw);box-shadow:var(--shadow)}
 .modal h3{font-size:17px;margin-bottom:4px}
 .modal .sub{font-size:12.5px;color:var(--muted);margin-bottom:16px}
-.progress{height:8px;background:var(--bg);border-radius:99px;overflow:hidden;margin-bottom:14px}
+.progress{height:8px;background:var(--bg);border-radius:4px;overflow:hidden;margin-bottom:14px}
 .progress i{display:block;height:100%;background:var(--brand);width:0;transition:width .3s}
 .result-list{max-height:320px;overflow:auto;display:flex;flex-direction:column;gap:8px}
-.result{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:9px;background:var(--bg);font-size:12.5px}
+.result{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:8px;background:var(--bg);font-size:12.5px}
 .result.ok{background:var(--ok-bg)}
 .result.fail{background:var(--fail-bg)}
 .result .mark{font-weight:700;flex:none}
@@ -192,7 +192,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Micr
 .modal.find-modal{width:min(760px,94vw)}
 .find-list{max-height:440px;overflow:auto;display:flex;flex-direction:column;gap:10px}
 .find-item{display:grid;grid-template-columns:24px 36px 1fr auto;gap:10px;align-items:center;
-  padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--bg);transition:.12s}
+  padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg);transition:.12s}
 .find-item:hover{border-color:var(--brand);background:var(--find-hover)}
 .find-item.official{border-color:var(--official-bd);background:var(--official-bg)}
 .find-item.selected{background:var(--brand-soft);border-color:var(--brand)}
@@ -204,7 +204,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Micr
   border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-1px)}
 .find-ico{width:36px;height:36px;display:grid;place-items:center;overflow:visible;flex:none}
 .find-ico img{width:100%;height:100%;object-fit:contain;image-rendering:auto}
-.find-ico .letter{font-size:16px;font-weight:700;color:#fff;width:36px;height:36px;border-radius:9px;
+.find-ico .letter{font-size:16px;font-weight:700;color:#fff;width:36px;height:36px;border-radius:8px;
   display:grid;place-items:center}
 .find-item .nm{font-size:13.5px}
 .find-item .nm{font-weight:600;font-size:13.5px;line-height:1.5}
@@ -217,13 +217,13 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Micr
 .find-empty{text-align:center;color:var(--muted);padding:30px 10px;font-size:13px}
 
 .toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:var(--toast-bg);color:var(--toast-fg);
-  padding:11px 20px;border-radius:9px;font-size:13px;z-index:99;opacity:0;transition:.25s;pointer-events:none}
+  padding:11px 20px;border-radius:8px;font-size:13px;z-index:99;opacity:0;transition:.25s;pointer-events:none}
 .toast.show{opacity:1}
 
 /* 页脚 */
 footer{margin-top:56px;text-align:center;padding-top:20px;border-top:1px solid var(--border)}
 .footer-qr{width:104px;height:104px;display:block;background:#fff;border:1px solid var(--border);
-  border-radius:10px;padding:6px;margin:0 auto}
+  border-radius:8px;padding:6px;margin:0 auto}
 .footer-brand{font-size:16px;font-weight:800;letter-spacing:2px;margin-top:12px;color:var(--ink);display:inline-block}
 .footer-sub{color:var(--muted);font-size:12px;margin-top:6px}
 .footer-note{color:var(--muted);font-size:11.5px;margin-top:14px;line-height:1.9}
